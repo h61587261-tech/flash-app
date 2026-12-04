@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -658,14 +659,14 @@
                     </div>
                     <div class="form-group">
                         <label>صورة البطاقة الشخصية (الوجه الأمامي) *</label>
-                        <div class="image-upload-box" onclick="triggerFileInput('idFrontInput', event)">📷 اضغط لاختيار صورة وجه البطاقة</div>
-                        <input type="file" id="idFrontInput" accept="image/*" style="display: none;" onchange="previewIdImage(event, 'front')">
+                        <label for="idFrontInput" class="image-upload-box" style="display:block;">📷 اضغط لاختيار صورة وجه البطاقة</label>
+                        <input type="file" id="idFrontInput" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="previewIdImage(event, 'front')">
                         <img id="idFrontPreview" class="imagePreviewClass" alt="معاينة الوجه">
                     </div>
                     <div class="form-group">
                         <label>صورة البطاقة الشخصية (وجه الخلف) *</label>
-                        <div class="image-upload-box" onclick="triggerFileInput('idBackInput', event)">📷 اضغط لاختيار صورة ظهر البطاقة</div>
-                        <input type="file" id="idBackInput" accept="image/*" style="display: none;" onchange="previewIdImage(event, 'back')">
+                        <label for="idBackInput" class="image-upload-box" style="display:block;">📷 اضغط لاختيار صورة ظهر البطاقة</label>
+                        <input type="file" id="idBackInput" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="previewIdImage(event, 'back')">
                         <img id="idBackPreview" class="imagePreviewClass" alt="معاينة الظهر">
                     </div>
                     <div class="form-group">
@@ -783,7 +784,7 @@
             <div class="form-group"><input type="text" id="adTitle" placeholder="العنوان (مثال: خصم 30% على البرجر)" oninput="updateAdPreview()"></div>
             <div class="form-group"><input type="text" id="adSub" placeholder="سطر صغير (مثال: لحد آخر الأسبوع)" oninput="updateAdPreview()"></div>
             <p style="color:var(--text-gray);font-size:13px;margin-bottom:8px;">3) الصورة (اختياري)</p>
-            <input type="file" id="adFileInput" accept="image/*" style="display:none;" onchange="onAdFileChosen(event)">
+            <input type="file" id="adFileInput" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="onAdFileChosen(event)">
             <label for="adFileInput" class="btn-secondary" style="display:block;text-align:center;padding:12px;margin-bottom:8px;">📷 اختر من معرض الصور</label>
             <div class="form-group"><input type="text" id="adImgUrl" placeholder="أو الصق رابط صورة" oninput="onAdUrl()"></div>
             <p class="muted" style="padding:0 0 10px;">لو زرار المعرض مش بيفتح، افتح التطبيق من الـ APK أو المتصفح (مش من معاينة الشات) أو استخدم رابط الصورة.</p>
@@ -841,8 +842,8 @@
                 
                 <div class="form-group">
                     <label>صورة المنتج *</label>
-                    <div class="image-upload-box" onclick="triggerFileInput('productImageInput', event)">📷 اضغط لاختيار صورة المنتج</div>
-                    <input type="file" id="productImageInput" accept="image/*" style="display: none;" onchange="previewProductImage(event)">
+                    <label for="productImageInput" class="image-upload-box" style="display:block;">📷 اضغط لاختيار صورة المنتج</label>
+                    <input type="file" id="productImageInput" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="previewProductImage(event)">
                     <img id="productImagePreview" class="imagePreviewClass" alt="معاينة">
                 </div>
 
@@ -882,8 +883,8 @@
 
                 <div class="form-group">
                     <label>📷 صورة المطعم أو المتجر *</label>
-                    <div class="image-upload-box" onclick="triggerFileInput('storeImageInput', event)">📷 اضغط لاختيار صورة المطعم</div>
-                    <input type="file" id="storeImageInput" accept="image/*" style="display: none;" onchange="previewStoreImage(event)">
+                    <label for="storeImageInput" class="image-upload-box" style="display:block;">📷 اضغط لاختيار صورة المطعم</label>
+                    <input type="file" id="storeImageInput" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" onchange="previewStoreImage(event)">
                     <img id="storeImagePreview" class="imagePreviewClass" alt="معاينة المطعم">
                 </div>
 
@@ -1057,14 +1058,16 @@
         }
         function compressImage(file, maxDim, cb) {
             const reader = new FileReader();
+            reader.onerror = () => alert("❌ تعذر قراءة الصورة، جرّب صورة أخرى");
             reader.onload = (e) => {
                 const img = new Image();
+                img.onerror = () => alert("❌ صيغة الصورة غير مدعومة");
                 img.onload = () => {
                     let w = img.width, h = img.height;
                     if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; } else { w = Math.round(w * maxDim / h); h = maxDim; } }
                     const c = document.createElement('canvas'); c.width = w; c.height = h;
                     c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    cb(c.toDataURL('image/jpeg', 0.75));
+                    cb(c.toDataURL('image/jpeg', 0.72));
                 };
                 img.src = e.target.result;
             };
@@ -1073,7 +1076,14 @@
         function onAdFileChosen(e) {
             const f = e.target.files && e.target.files[0];
             if (!f) return;
-            compressImage(f, 900, (d) => { adDraft.img = d; document.getElementById('adImgUrl').value = ''; updateAdPreview(); });
+            compressImage(f, 800, (d) => {
+                if (!adDraft) adDraft = { tpl: 'fire', title: '', sub: '', img: '', mode: 'small' };
+                adDraft.img = d;
+                document.getElementById('adImgUrl').value = '';
+                updateAdPreview();
+                saveResumeState('adsScreen');
+            });
+            e.target.value = '';
         }
         function onAdUrl() { adDraft.img = document.getElementById('adImgUrl').value.trim(); updateAdPreview(); }
         function pickTpl(k) { adDraft.tpl = k; drawAdEditor(); }
@@ -1107,6 +1117,7 @@
             catch (e) { return alert("❌ الصورة كبيرة والتخزين ممتلئ، جرّب صورة أصغر"); }
             currentAd = ad;
             cloudSetAd(ad);
+            clearResumeState();
             alert("✔ تم حفظ الإعلان وهيظهر عند فتح التطبيق");
         }
         function deleteAd() {
@@ -1155,9 +1166,11 @@
             alert("❌ فشل الحفظ على السيرفر. تأكد من النت.");
         }
         function localCacheOnly() {
-            localStorage.setItem('electricity_products', JSON.stringify(products));
-            localStorage.setItem('electricity_orders', JSON.stringify(orders));
-            localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
+            try {
+                localStorage.setItem('electricity_products', JSON.stringify(products));
+                localStorage.setItem('electricity_orders', JSON.stringify(orders));
+                localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
+            } catch (e) { console.warn('Storage quota warning:', e); }
         }
         function pushCloud() {
             if (!fbDB) return;
@@ -1224,10 +1237,146 @@
         }
 
         window.addEventListener('online', () => { if (!fbDB) initCloud(); });
+        const RESUME_KEY = 'flash_resume_state';
+        const DRAFT_SCREENS = ['addProductScreen', 'adsScreen', 'deliveryLoginScreen'];
+        let _restoringState = false;
+
+        function getActiveScreenId() {
+            const a = document.querySelector('.screen.active');
+            return a ? a.id : 'homeScreen';
+        }
+
+        function saveResumeState(forcedScreen) {
+            if (_restoringState) return;
+            const scr = forcedScreen || getActiveScreenId();
+            if (!DRAFT_SCREENS.includes(scr)) {
+                try { localStorage.removeItem(RESUME_KEY); } catch (e) {}
+                return;
+            }
+            const state = {
+                screen: scr,
+                ts: Date.now(),
+                isAdminMode: isAdminMode,
+                courierMode: typeof courierMode !== 'undefined' ? courierMode : 'login'
+            };
+            if (scr === 'addProductScreen') {
+                state.productDraft = {
+                    editId: document.getElementById('editProductId').value,
+                    name: document.getElementById('newProductName').value,
+                    category: document.getElementById('productCategory').value,
+                    section: document.getElementById('productSection').value,
+                    price: document.getElementById('newProductPrice').value,
+                    deliveryFee: document.getElementById('newDeliveryFee').value,
+                    restaurant: document.getElementById('restaurantName').value,
+                    restAddress: document.getElementById('restaurantAddress').value,
+                    tempProductImage: tempProductImage || '',
+                    tempStoreImage: tempStoreImage || ''
+                };
+            } else if (scr === 'deliveryLoginScreen') {
+                state.courierDraft = {
+                    name: document.getElementById('deliveryUsernameInput').value,
+                    phone: document.getElementById('deliveryPhoneInput').value,
+                    loginPhone: document.getElementById('deliveryLoginPhone').value,
+                    experience: document.getElementById('deliveryExperienceInput').value,
+                    tempIdFront: tempIdFront || '',
+                    tempIdBack: tempIdBack || ''
+                };
+            } else if (scr === 'adsScreen' && adDraft) {
+                state.adDraft = adDraft;
+            }
+            try { localStorage.setItem(RESUME_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function clearResumeState() {
+            try { localStorage.removeItem(RESUME_KEY); } catch (e) {}
+        }
+
+        function restoreResumeStateIfAny() {
+            let raw = null;
+            try { raw = localStorage.getItem(RESUME_KEY); } catch (e) {}
+            if (!raw) return false;
+            try {
+                const st = JSON.parse(raw);
+                if (!st || !st.screen || !DRAFT_SCREENS.includes(st.screen) || (Date.now() - (st.ts || 0) > 20 * 60 * 1000)) {
+                    clearResumeState();
+                    return false;
+                }
+                _restoringState = true;
+                isAdminMode = !!st.isAdminMode;
+                if (st.screen === 'addProductScreen' && st.productDraft) {
+                    const d = st.productDraft;
+                    goToScreen('addProductScreen');
+                    document.getElementById('editProductId').value = d.editId || '';
+                    document.getElementById('addProductTitle').innerText = d.editId ? 'تعديل المنتج' : 'إضافة منتج جديد';
+                    document.getElementById('newProductName').value = d.name || '';
+                    if (d.category) document.getElementById('productCategory').value = d.category;
+                    document.getElementById('productSection').value = d.section || '';
+                    document.getElementById('newProductPrice').value = d.price || '';
+                    document.getElementById('newDeliveryFee').value = d.deliveryFee || '';
+                    document.getElementById('restaurantName').value = d.restaurant || '';
+                    document.getElementById('restaurantAddress').value = d.restAddress || '';
+                    if (d.tempProductImage) {
+                        tempProductImage = d.tempProductImage;
+                        document.getElementById('productImagePreview').src = tempProductImage;
+                        document.getElementById('productImagePreview').style.display = 'block';
+                    }
+                    if (d.tempStoreImage) {
+                        tempStoreImage = d.tempStoreImage;
+                        document.getElementById('storeImagePreview').src = tempStoreImage;
+                        document.getElementById('storeImagePreview').style.display = 'block';
+                    }
+                } else if (st.screen === 'deliveryLoginScreen') {
+                    goToScreen('deliveryLoginScreen');
+                    if (st.courierMode) setCourierMode(st.courierMode);
+                    if (st.courierDraft) {
+                        const d = st.courierDraft;
+                        document.getElementById('deliveryUsernameInput').value = d.name || '';
+                        document.getElementById('deliveryPhoneInput').value = d.phone || '';
+                        document.getElementById('deliveryLoginPhone').value = d.loginPhone || '';
+                        if (d.experience) document.getElementById('deliveryExperienceInput').value = d.experience;
+                        if (d.tempIdFront) {
+                            tempIdFront = d.tempIdFront;
+                            document.getElementById('idFrontPreview').src = tempIdFront;
+                            document.getElementById('idFrontPreview').style.display = 'block';
+                        }
+                        if (d.tempIdBack) {
+                            tempIdBack = d.tempIdBack;
+                            document.getElementById('idBackPreview').src = tempIdBack;
+                            document.getElementById('idBackPreview').style.display = 'block';
+                        }
+                    }
+                } else if (st.screen === 'adsScreen') {
+                    goToScreen('adsScreen');
+                    if (st.adDraft) {
+                        adDraft = st.adDraft;
+                        document.getElementById('adTitle').value = adDraft.title || '';
+                        document.getElementById('adSub').value = adDraft.sub || '';
+                        document.getElementById('adModeSelect').value = adDraft.mode || 'small';
+                        document.getElementById('adImgUrl').value = (adDraft.img && !adDraft.img.startsWith('data:')) ? adDraft.img : '';
+                        drawAdEditor();
+                    }
+                }
+                _restoringState = false;
+                return true;
+            } catch (e) {
+                _restoringState = false;
+                clearResumeState();
+                return false;
+            }
+        }
+
         window.addEventListener('load', () => {
-            setTimeout(showAd, 300);
             checkCourierNotice();
             initCloud();
+            ['addProductScreen', 'adsScreen', 'deliveryLoginScreen'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => saveResumeState(id));
+                    el.addEventListener('change', () => saveResumeState(id));
+                }
+            });
+            if (restoreResumeStateIfAny()) return;
+            setTimeout(showAd, 300);
             if (localStorage.getItem('electricity_client')) checkClientAuth();
         });
 
@@ -1249,10 +1398,12 @@
         const adminSecretPassword = "9876#Admin";
 
         function saveData() {
-            localStorage.setItem('electricity_products', JSON.stringify(products));
-            localStorage.setItem('electricity_orders', JSON.stringify(orders));
-            localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
-            localStorage.setItem('electricity_cart', JSON.stringify(cart));
+            try {
+                localStorage.setItem('electricity_products', JSON.stringify(products));
+                localStorage.setItem('electricity_orders', JSON.stringify(orders));
+                localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
+                localStorage.setItem('electricity_cart', JSON.stringify(cart));
+            } catch (e) { console.warn('Storage quota warning:', e); }
             if (typeof pushCloud === 'function') pushCloud();
         }
 
@@ -1282,6 +1433,10 @@
             const nav = document.getElementById('bottomNav');
             nav.style.display = (['productsScreen','cartScreen','clientOrdersScreen'].includes(screenId) && !isAdminMode) ? 'flex' : 'none';
             nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === screenId));
+            if (!_restoringState) {
+                if (DRAFT_SCREENS.includes(screenId)) saveResumeState(screenId);
+                else clearResumeState();
+            }
         }
 
         function checkClientAuth() {
@@ -1469,48 +1624,45 @@
         }
 
         function previewProductImage(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    tempProductImage = event.target.result;
-                    document.getElementById('productImagePreview').src = tempProductImage;
-                    document.getElementById('productImagePreview').style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImage(file, 700, (dataUrl) => {
+                tempProductImage = dataUrl;
+                document.getElementById('productImagePreview').src = tempProductImage;
+                document.getElementById('productImagePreview').style.display = 'block';
+                saveResumeState('addProductScreen');
+            });
+            e.target.value = '';
         }
 
         function previewStoreImage(e) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    tempStoreImage = event.target.result;
-                    document.getElementById('storeImagePreview').src = tempStoreImage;
-                    document.getElementById('storeImagePreview').style.display = 'block';
-                };
-                reader.readAsDataURL(file);
-            }
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImage(file, 700, (dataUrl) => {
+                tempStoreImage = dataUrl;
+                document.getElementById('storeImagePreview').src = tempStoreImage;
+                document.getElementById('storeImagePreview').style.display = 'block';
+                saveResumeState('addProductScreen');
+            });
+            e.target.value = '';
         }
 
         function previewIdImage(e, type) {
-            const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    if (type === 'front') {
-                        tempIdFront = event.target.result;
-                        document.getElementById('idFrontPreview').src = tempIdFront;
-                        document.getElementById('idFrontPreview').style.display = 'block';
-                    } else {
-                        tempIdBack = event.target.result;
-                        document.getElementById('idBackPreview').src = tempIdBack;
-                        document.getElementById('idBackPreview').style.display = 'block';
-                    }
-                };
-                reader.readAsDataURL(file);
-            }
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            compressImage(file, 800, (dataUrl) => {
+                if (type === 'front') {
+                    tempIdFront = dataUrl;
+                    document.getElementById('idFrontPreview').src = tempIdFront;
+                    document.getElementById('idFrontPreview').style.display = 'block';
+                } else {
+                    tempIdBack = dataUrl;
+                    document.getElementById('idBackPreview').src = tempIdBack;
+                    document.getElementById('idBackPreview').style.display = 'block';
+                }
+                saveResumeState('deliveryLoginScreen');
+            });
+            e.target.value = '';
         }
 
         function openEditProduct(id) {
