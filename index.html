@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c0392b">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Flash App - توصيل كل احتياجات بيتك</title>
+    <style>
+        :root {
+            --primary-red: #c0392b;
+            --dark-bg: #121212;
+            --card-bg: #1e1e1e;
+            --text-light: #ffffff;
+            --text-gray: #b0b0b0;
+            --success-green: #27ae60;
+            --info-blue: #2980b9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', Tahoma, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: var(--dark-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+            padding: 20px;
+            overflow-y: auto;
+            padding-bottom: 90px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .home-header {
+            background-color: var(--primary-red);
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+        }
+
+        .home-header h1 {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .home-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .home-content svg {
+            width: 110px;
+            height: 110px;
+            margin: 15px 0;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .home-content svg:active {
+            transform: scale(0.95);
+        }
+
+        .home-content h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .home-content p {
+            color: var(--text-gray);
+            font-size: 13px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .top-bar h2 {
+            font-size: 17px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background-color: var(--card-bg);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 130px;
+            object-fit: contain;
+            background-color: #000;
+        }
+
+        .product-info {
+            padding: 10px;
+        }
+
+        .product-info h4 {
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .store-badge {
+            font-size: 11px;
+            color: #f1c40f;
+            display: block;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+
+        .product-info p {
+            font-size: 13px;
+            color: var(--primary-red);
+            font-weight: bold;
+        }
+
+        .product-card-actions {
+            display: flex;
+            background-color: var(--primary-red);
+        }
+
+        .product-card-actions button {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 9px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .admin-prod-actions {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .admin-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .empty-state {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--text-gray);
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background-color: var(--card-bg);
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .image-upload-box {
+            border: 2px dashed #444;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            background-color: var(--card-bg);
+            color: var(--text-gray);
+            font-size: 12px;
+            user-select: none;
+        }
+
+        .imagePreviewClass {
+            width: 100%;
+            max-height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-top: 6px;
+            display: none;
+            background: #000;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 20px;
+            color: var(--primary-red);
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-item {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .order-card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-right: 4px solid var(--primary-red);
+        }
+
+        .order-card.accepted {
+            border-right-color: var(--success-green);
+        }
+
+        .order-card.onway {
+            border-right-color: #f1c40f;
+        }
+
+        .order-card h4 {
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #f1c40f;
+        }
+
+        .order-card p {
+            font-size: 13px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+
+        .map-btn {
+            display: inline-block;
+            background-color: var(--info-blue);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            margin-top: 6px;
+            font-weight: bold;
+        }
+
+        .delivery-action-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-onway {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            font-size: 12px;
+        }
+
+        .btn-delivered {
+            background-color: var(--success-green);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+            font-size: 12px;
+        }
+
+        .resign-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .admin-fire-btn {
+            background-color: var(--primary-red);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .section-divider {
+            border-top: 1px dashed #444;
+            margin: 10px 0;
+            padding-top: 8px;
+        }
+
+        .cart-bar {
+            position: absolute;
+            bottom: 15px;
+            left: 20px;
+            right: 20px;
+            background-color: var(--success-green);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            font-weight: bold;
+            z-index: 100;
+        }
+
+        .cart-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .qty-btn {
+            background: #333;
+            color: #fff;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 4px;
+            justify-content: center;
+            margin: 8px 0;
+            direction: ltr;
+        }
+        .rating-star {
+            font-size: 18px;
+            cursor: pointer;
+            color: #555;
+            transition: color 0.2s;
+        }
+        .rating-star.active {
+            color: #f1c40f;
+        }
+
+        #appMsgWrap{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:9999;padding:24px}
+        #appMsgWrap.show{display:flex}
+        .app-msg{background:#1e1e1e;border:1px solid #333;border-top:4px solid var(--primary-red);border-radius:16px;padding:22px 18px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:msgIn .18s ease-out}
+        .app-msg.ok{border-top-color:var(--success-green)}
+        .app-msg .ic{font-size:34px;margin-bottom:8px}
+        .app-msg p{font-size:15px;line-height:1.7;color:#fff;margin-bottom:16px;white-space:pre-line}
+        .app-msg .row{display:flex;gap:10px}
+        .app-msg button{flex:1;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:bold;cursor:pointer;background:var(--primary-red);color:#fff;font-family:inherit}
+        .app-msg button.sec{background:#333}
+        @keyframes msgIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+        #offlineBar{position:fixed;top:0;left:0;right:0;background:#e74c3c;color:#fff;font-weight:bold;font-size:14px;padding:10px;text-align:center;z-index:10000;display:none;justify-content:center;align-items:center;gap:8px;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+        .rest-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .rest-card{background:var(--card-bg);border:1px solid #333;border-radius:16px;overflow:hidden;cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
+        .rest-card:active{transform:scale(.97)}
+        .rest-card:hover{border-color:var(--primary-red)}
+        .rest-card img{width:100%;height:96px;object-fit:cover;background:#2a2a2a;display:block}
+        .rest-card h4{font-size:14px;padding:10px 6px 2px}
+        .rest-card span{display:block;font-size:11px;color:var(--text-gray);padding-bottom:10px}
+        .section-title{font-size:13px;color:var(--text-gray);margin:14px 2px 8px}
+        .call-btn{display:inline-flex;align-items:center;gap:6px;background:var(--success-green);color:#fff;text-decoration:none;font-weight:bold;font-size:13px;padding:8px 14px;border-radius:10px;margin-top:6px}
+        .ad-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
+        .ad-overlay.full{padding:0}
+        .ad-box{position:relative;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.7);display:flex}
+        .ad-box.small{width:min(78vw,320px);aspect-ratio:1/1}
+        .ad-box.full{position:fixed;inset:0;border-radius:0;width:100%;height:100%}
+        .ad-box>img{width:100%;height:100%;object-fit:cover}
+        .ad-close{position:absolute;top:10px;left:10px;border:none;border-radius:20px;padding:7px 14px;font-weight:bold;font-size:13px;background:rgba(0,0,0,.75);color:#fff;cursor:pointer;font-family:inherit}
+        .ad-close:disabled{opacity:.8;cursor:default}
+
+        .screen > *{flex-shrink:0}
+        .products-grid{display:block}
+        #productsScreen{padding:0 0 150px}
+        .hdr{background:linear-gradient(160deg,#e5252a,#8a0f0f);padding:16px 16px 18px;border-radius:0 0 24px 24px;box-shadow:0 8px 24px rgba(229,37,42,.25)}
+        .hdr-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+        .hdr-title{text-align:center;flex:1;min-width:0}
+        .hdr-title small{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .hdr-title b{font-size:17px}
+        .hdr .icon-btn{font-size:22px;width:34px}
+        .hdr .search-box{margin:0}
+        .hdr .search-box input{width:100%;border:none;border-radius:14px;padding:13px 16px;font-size:14px;background:#fff;color:#222;font-family:inherit}
+        .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+        .chips:empty{display:none}
+        .chips.sticky{position:sticky;top:0;z-index:5;background:var(--dark-bg);border-bottom:1px solid #2a2a2a}
+        .chip{flex:0 0 auto;border:1px solid #3a3a3a;background:#1e1e1e;color:#ddd;padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit}
+        .chip.on{background:var(--primary-red);border-color:var(--primary-red);color:#fff;font-weight:bold}
+        #productsListContainer{padding:0 16px}
+        .rcard{background:var(--card-bg);border-radius:18px;overflow:hidden;margin-bottom:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);border:1px solid #2a2a2a}
+        .rcard:active{transform:scale(.985)}
+        .rcard-img{height:140px;background-size:cover;background-position:center;background-color:#2a2a2a;position:relative}
+        .rtag{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:5px 10px;border-radius:14px}
+        .rcard-body{padding:12px 14px}
+        .rcard-body h4{font-size:16px;margin-bottom:3px}
+        .rcard-body p{font-size:12px;color:var(--text-gray);margin-bottom:8px}
+        .rmeta{display:flex;gap:14px;font-size:12px;color:#ddd}
+        .rcover{height:150px;background-size:cover;background-position:center;background-color:#2a2a2a;border-radius:18px;margin:14px 0 4px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+        .rcover:before{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.1))}
+        .rcover div{position:relative;padding:14px}
+        .rcover h3{font-size:20px;margin-bottom:2px}
+        .rcover p{font-size:12px;opacity:.9}
+        .psec h3{font-size:16px;margin:18px 2px 10px;padding-right:10px;border-right:4px solid var(--primary-red)}
+        .prow{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card-bg);border:1px solid #2a2a2a;border-radius:16px;padding:12px;margin-bottom:12px}
+        .prow-info{flex:1;min-width:0}
+        .prow-info h5{font-size:14px;margin-bottom:6px}
+        .prow-info .pr{color:#ff6b6b;font-weight:bold;font-size:14px}
+        .prow-img{position:relative;flex:0 0 92px;height:92px}
+        .prow-img img{width:92px;height:92px;object-fit:cover;border-radius:14px;background:#2a2a2a}
+        .padd{position:absolute;bottom:-8px;left:-8px;width:34px;height:34px;border-radius:50%;border:3px solid var(--card-bg);background:var(--primary-red);color:#fff;font-size:20px;font-weight:bold;line-height:1;cursor:pointer}
+        .padm{display:flex;gap:6px;margin-top:8px}
+        .cart-bar{bottom:76px !important;background:var(--primary-red) !important;left:16px !important;right:16px !important}
+        #bottomNav{display:none;position:absolute;bottom:0;left:0;right:0;height:62px;background:#161616;border-top:1px solid #2a2a2a;z-index:50;justify-content:space-around}
+        #bottomNav button{flex:1;background:none;border:none;color:#888;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-family:inherit}
+        #bottomNav button span{font-size:20px}
+        #bottomNav button.on{color:#ff4d4f;font-weight:bold}
+        .muted{color:var(--text-gray);font-size:12px;padding:10px}
+        .tpl-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+        .tpl{flex:0 0 auto;min-width:92px;height:56px;border-radius:12px;border:2px solid transparent;color:#fff;font-weight:bold;font-size:12px;cursor:pointer;font-family:inherit}
+        .tpl.on{border-color:#fff;box-shadow:0 0 0 2px var(--primary-red)}
+        .ad-prev{margin:0 auto 14px;border-radius:16px;overflow:hidden;background:#1e1e1e;border:1px dashed #444;display:flex;align-items:center;justify-content:center}
+        .ad-prev.small{width:240px;aspect-ratio:1/1}
+        .ad-prev.full{width:170px;aspect-ratio:9/16}
+        .adx{position:relative;width:100%;height:100%;overflow:hidden;display:flex}
+        .adx-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+        .adx-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.1) 70%)}
+        .adx-in{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 18px;text-align:center}
+        .adx-pic{width:52%;aspect-ratio:1/1;object-fit:cover;border-radius:50%;border:4px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+        .adx h2{font-size:clamp(20px,6.5vw,32px);line-height:1.35;font-weight:800}
+        .adx-sub{font-size:clamp(13px,4vw,18px);font-weight:bold;padding:7px 16px;border-radius:30px}
+        #toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%) translateY(20px);background:#222;color:#fff;border:1px solid #444;border-radius:24px;padding:10px 18px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:all .25s;max-width:86%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+        #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    </style>
+</head>
+<body>
+
+    <div id="offlineBar">🔴 أنت غير متصل بالإنترنت</div>
+    <div id="appMsgWrap"><div class="app-msg" id="appMsgBox"><div class="ic" id="appMsgIcon"></div><p id="appMsgText"></p><div class="row" id="appMsgBtns"></div></div></div>
+    <div id="adHost"></div>
+
+    <div class="app-container">
+        
+        <div id="toast"></div>
+        <div id="bottomNav">
+            <button type="button" data-s="productsScreen" onclick="goToScreen('productsScreen')"><span>🏠</span>الرئيسية</button>
+            <button type="button" data-s="cartScreen" onclick="goToScreen('cartScreen')"><span>🛒</span>السلة</button>
+            <button type="button" data-s="clientOrdersScreen" onclick="goToScreen('clientOrdersScreen')"><span>📦</span>طلباتي</button>
+        </div>
+
+        <!-- 1. الشاشة الرئيسية -->
+        <div class="screen active" id="homeScreen">
+            <div class="home-header">
+                <h1 id="secretDeliveryTitle">Flash App</h1>
+                <p>توصيل طعام، بقالة، ومنظفات لبابك</p>
+            </div>
+            <div class="home-content">
+                <svg id="lightningBtn" viewBox="0 0 24 24" fill="none" stroke="#f1c40f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+                <h2>كل احتياجات بيتك في مكان واحد</h2>
+                <p>اطلب مطاعم، سوبر ماركت، وبقالة من عدة أماكن في أوردر واحد — هنوصلهالك لحد باب بيتك.</p>
+                <button type="button" class="btn-primary" onclick="checkClientAuth()">ابدأ الطلب</button>
+            </div>
+        </div>
+
+        <!-- 2. تسجيل دخول الدليفري -->
+        <div class="screen" id="deliveryLoginScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('homeScreen')">✕</button>
+                <h2>تسجيل دخول الدليفري</h2>
+                <div></div>
+            </div>
+            <div style="margin-top: 15px;">
+                
+                <div id="deliveryLoginSection">
+                    <p style="color: var(--text-gray); font-size: 13px; margin-bottom: 12px;">أدخل رقم هاتفك وكلمة السر للدخول:</p>
+                    <div class="form-group">
+                        <label>رقم هاتفك *</label>
+                        <input type="tel" id="deliveryLoginPhone" placeholder="01xxxxxxxx0" maxlength="11">
+                    </div>
+                </div>
+
+                <div id="deliveryNewUserSection">
+                    <p style="color: var(--text-gray); font-size: 13px; margin-bottom: 12px;">أول مرة تسجل؟ أدخل بياناتك وارفع صور البطاقة:</p>
+                    <div class="form-group">
+                        <label>اسم الدليفري *</label>
+                        <input type="text" id="deliveryUsernameInput" placeholder="مثل: كابتن محمد">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم هاتف الدليفري (11 رقم) *</label>
+                        <input type="tel" id="deliveryPhoneInput" placeholder="01xxxxxxxx0" maxlength="11">
+                    </div>
+                    <div class="form-group">
+                        <label>صورة البطاقة الشخصية (الوجه الأمامي) *</label>
+                        <div class="image-upload-box" onclick="triggerFileInput('idFrontInput', event)">📷 اضغط لاختيار صورة وجه البطاقة</div>
+                        <input type="file" id="idFrontInput" accept="image/*" style="display: none;" onchange="previewIdImage(event, 'front')">
+                        <img id="idFrontPreview" class="imagePreviewClass" alt="معاينة الوجه">
+                    </div>
+                    <div class="form-group">
+                        <label>صورة البطاقة الشخصية (وجه الخلف) *</label>
+                        <div class="image-upload-box" onclick="triggerFileInput('idBackInput', event)">📷 اضغط لاختيار صورة ظهر البطاقة</div>
+                        <input type="file" id="idBackInput" accept="image/*" style="display: none;" onchange="previewIdImage(event, 'back')">
+                        <img id="idBackPreview" class="imagePreviewClass" alt="معاينة الظهر">
+                    </div>
+                    <div class="form-group">
+                        <label>هل لديك خبرة سابقة؟ *</label>
+                        <select id="deliveryExperienceInput">
+                            <option value="نعم">نعم</option>
+                            <option value="لا">لا</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="deliveryExistingUserSection" style="display:none;">
+                    <p style="font-size: 13px; margin-bottom: 15px; color:var(--success-green);">أهلاً بك يا <span id="welcomeBackName" style="font-weight:bold;"></span>، اكتب الباسورد وادخل:</p>
+                </div>
+
+                <div class="form-group">
+                    <label id="deliveryPassLabel">الباسورد *</label>
+                    <input type="password" id="deliveryPasswordInput" placeholder="أدخل كلمة السر">
+                </div>
+
+                <button type="button" class="btn-primary" id="deliveryMainBtn" style="margin-top: 15px;" onclick="verifyDeliveryLogin()">دخول لوحة الدليفري</button>
+                <button type="button" class="btn-secondary" id="deliveryToggleBtn" style="width:100%; margin-top:10px; padding:12px;" onclick="toggleCourierMode()">مندوب جديد؟ سجّل هنا</button>
+            </div>
+        </div>
+
+        <!-- 3. طلبات الدليفري -->
+        <div class="screen" id="deliveryOrdersScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('homeScreen')">←</button>
+                <h2>طلبات التوصيل (<span id="currentDeliveryNameDisplay" style="color:#f1c40f"></span>)</h2>
+                <div></div>
+            </div>
+            <div id="deliveryOrdersContainer" style="margin-top: 10px; flex: 1;"></div>
+            <button type="button" class="resign-btn" onclick="deliveryResign()">🚨 استقالة أو إنهاء عملي كدليفري</button>
+        </div>
+
+        <!-- 4. تسجيل دخول الأدمن -->
+        <div class="screen" id="adminLoginScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('homeScreen')">✕</button>
+                <h2>تسجيل دخول المدير (Admin)</h2>
+                <div></div>
+            </div>
+            <div style="margin-top: 40px; text-align: center;">
+                <p style="color: var(--text-gray); font-size: 14px; margin-bottom: 20px;">أدخل كلمة السر الخاصة لوحة التحكم</p>
+                <div class="form-group">
+                    <input type="password" id="adminPasswordInput" placeholder="أدخل كلمة السر..." style="text-align: center; font-size: 18px;">
+                </div>
+                <button type="button" class="btn-primary" style="margin-top: 15px;" onclick="verifyAdminPassword()">دخول لوحة الأدمن</button>
+            </div>
+        </div>
+
+        <!-- 5. لوحة تحكم الأدمن -->
+        <div class="screen" id="adminDashboardScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('homeScreen')">✕</button>
+                <h2>لوحة تحكم المدير</h2>
+                <div></div>
+            </div>
+            
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3 id="statTodayOrders">0</h3>
+                    <p>أوردرات اليوم</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statTotalSales">0 ج.م</h3>
+                    <p>إجمالي المبيعات</p>
+                </div>
+            </div>
+
+            <div class="action-list">
+                <div class="action-item" onclick="goToScreen('adsScreen')">
+                    <span>📢 إدارة الإعلانات</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="openAddProductMode()">
+                    <span>➕ إضافة منتج ومطعم جديد</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="openAdminProductManage()">
+                    <span>✏️ تعديل وحذف المنتجات الحالية</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="goToScreen('adminPendingCouriersScreen')">
+                    <span>⏳ طلبات انضمام المناديب الجدد</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="goToScreen('adminDeliveryListScreen')">
+                    <span>🛵 قائمة مناديب الدليفري النشطين</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="goToScreen('adminResignedListScreen')">
+                    <span>🛑 قائمة المناديب المستقيلين والمرفودين</span>
+                    <span>←</span>
+                </div>
+                <div class="action-item" onclick="goToScreen('adminDetailsScreen')">
+                    <span>📊 تفاصيل المبيعات ومراقبة الأوردرات</span>
+                    <span>←</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة مراجعة المناديب الجدد للأدمن -->
+        <!-- شاشة إدارة الإعلانات -->
+        <div class="screen" id="adsScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2>صانع الإعلانات</h2>
+                <div></div>
+            </div>
+            <p style="color:var(--text-gray);font-size:13px;margin-bottom:10px;">1) اختار الشكل</p>
+            <div class="tpl-row" id="tplRow"></div>
+            <p style="color:var(--text-gray);font-size:13px;margin-bottom:8px;">2) اكتب الإعلان</p>
+            <div class="form-group"><input type="text" id="adTitle" placeholder="العنوان (مثال: خصم 30% على البرجر)" oninput="updateAdPreview()"></div>
+            <div class="form-group"><input type="text" id="adSub" placeholder="سطر صغير (مثال: لحد آخر الأسبوع)" oninput="updateAdPreview()"></div>
+            <p style="color:var(--text-gray);font-size:13px;margin-bottom:8px;">3) الصورة (اختياري)</p>
+            <input type="file" id="adFileInput" accept="image/*" style="display:none;" onchange="onAdFileChosen(event)">
+            <label for="adFileInput" class="btn-secondary" style="display:block;text-align:center;padding:12px;margin-bottom:8px;">📷 اختر من معرض الصور</label>
+            <div class="form-group"><input type="text" id="adImgUrl" placeholder="أو الصق رابط صورة" oninput="onAdUrl()"></div>
+            <p class="muted" style="padding:0 0 10px;">لو زرار المعرض مش بيفتح، افتح التطبيق من الـ APK أو المتصفح (مش من معاينة الشات) أو استخدم رابط الصورة.</p>
+            <p style="color:var(--text-gray);font-size:13px;margin-bottom:8px;">4) طريقة العرض</p>
+            <div class="form-group">
+                <select id="adModeSelect" onchange="updateAdPreview()">
+                    <option value="small">مربع صغير في نص الصفحة</option>
+                    <option value="full">ملء الصفحة</option>
+                </select>
+            </div>
+            <div class="ad-prev small" id="adPreviewBox"></div>
+            <button type="button" class="btn-primary" onclick="saveAd()">نشر الإعلان</button>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:10px;" onclick="deleteAd()">🗑️ حذف الإعلان الحالي</button>
+        </div>
+
+
+        <div class="screen" id="adminPendingCouriersScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2>طلبات انضمام المناديب</h2>
+                <div></div>
+            </div>
+            <div id="adminPendingCouriersContainer" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 6. قائمة مناديب الدليفري النشطين -->
+        <div class="screen" id="adminDeliveryListScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2>المناديب النشطين حالياً</h2>
+                <div></div>
+            </div>
+            <div id="adminDeliveryListContainer" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 7. قائمة المناديب المستقيلين والمرفودين -->
+        <div class="screen" id="adminResignedListScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2>المناديب المستقيلين والمرفودين</h2>
+                <div></div>
+            </div>
+            <div id="adminResignedListContainer" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 8. شاشة إضافة/تعديل منتج ومطعم -->
+        <div class="screen" id="addProductScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2 id="addProductTitle">إضافة منتج جديد</h2>
+                <div></div>
+            </div>
+            <div style="margin-top: 5px;">
+                <input type="hidden" id="editProductId">
+                
+                <div class="form-group">
+                    <label>صورة المنتج *</label>
+                    <div class="image-upload-box" onclick="triggerFileInput('productImageInput', event)">📷 اضغط لاختيار صورة المنتج</div>
+                    <input type="file" id="productImageInput" accept="image/*" style="display: none;" onchange="previewProductImage(event)">
+                    <img id="productImagePreview" class="imagePreviewClass" alt="معاينة">
+                </div>
+
+                <div class="form-group">
+                    <label>اسم المنتج *</label>
+                    <input type="text" id="newProductName" placeholder="مثل: مسحوق أريال، وجبة برجر">
+                </div>
+                
+                <div class="form-group">
+                    <label>القسم / التصنيف *</label>
+                    <select id="productCategory">
+                        <option value="وجبات سريعة ومطاعم">وجبات سريعة ومطاعم</option>
+                        <option value="سوبر ماركت وبقالة">سوبر ماركت وبقالة</option>
+                        <option value="منظفات وعناية بالمنزل">منظفات وعناية بالمنزل</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>📂 القسم داخل المطعم (مثال: برجر، مشروبات، حلويات)</label>
+                    <input type="text" id="productSection" list="sectionList" placeholder="اكتب اسم القسم أو اختار من الموجود">
+                    <datalist id="sectionList"></datalist><datalist id="restDataList"></datalist>
+                </div>
+
+                <div class="form-group">
+                    <label>السعر (ج.م) *</label>
+                    <input type="number" id="newProductPrice" placeholder="50">
+                </div>
+                <div class="form-group">
+                    <label>حق الدليفري الخاص بالمحل (ج.م) *</label>
+                    <input type="number" id="newDeliveryFee" placeholder="15">
+                </div>
+
+                <div class="form-group">
+                    <label>🏢 اسم المطعم أو السوبرماركت *</label>
+                    <input type="text" id="restaurantName" list="restDataList" placeholder="مثال: مطعم التحرير / سوبر ماركت النور">
+                </div>
+
+                <div class="form-group">
+                    <label>📷 صورة المطعم أو المتجر *</label>
+                    <div class="image-upload-box" onclick="triggerFileInput('storeImageInput', event)">📷 اضغط لاختيار صورة المطعم</div>
+                    <input type="file" id="storeImageInput" accept="image/*" style="display: none;" onchange="previewStoreImage(event)">
+                    <img id="storeImagePreview" class="imagePreviewClass" alt="معاينة المطعم">
+                </div>
+
+                <div class="form-group">
+                    <label>📍 عنوان المطعم بالتفصيل *</label>
+                    <textarea id="restaurantAddress" rows="2" placeholder="الشارع، بجوار..."></textarea>
+                </div>
+
+                <button type="button" class="btn-primary" style="margin-top: 5px;" onclick="saveProduct()">حفظ المنتج</button>
+            </div>
+        </div>
+
+        <!-- 9. تفاصيل مبيعات وأوردرات الأدمن -->
+        <div class="screen" id="adminDetailsScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('adminDashboardScreen')">←</button>
+                <h2>مراقبة الأوردرات والمبيعات</h2>
+                <div></div>
+            </div>
+            <div id="adminDetailsContainer" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 10. تسجيل بيانات العميل -->
+        <div class="screen" id="clientAuthScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('homeScreen')">←</button>
+                <h2>تسجيل بيانات العميل</h2>
+                <div></div>
+            </div>
+            <div style="margin-top: 15px;">
+                <p style="font-size: 13px; color: var(--text-gray); margin-bottom: 15px;">أدخل بياناتك مرة واحدة لتوصيل الأوردر لحد باب بيتك.</p>
+                <div class="form-group">
+                    <label>الاسم بالكامل *</label>
+                    <input type="text" id="clientNameInput" placeholder="مثل: أحمد محمد">
+                </div>
+                <div class="form-group">
+                    <label>رقم التليفون *</label>
+                    <input type="tel" id="clientPhoneInput" placeholder="01xxxxxxxx0">
+                </div>
+                <div class="form-group">
+                    <label>العنوان بالتفصيل *</label>
+                    <textarea id="clientAddressInput" rows="2" placeholder="الشارع، رقم العمارة، الشقة"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>موقعك على الخريطة (GPS)</label>
+                    <button type="button" class="btn-primary" style="background-color: var(--info-blue); font-size: 14px; padding: 10px;" onclick="getLocation()">📍 تحديد موقعي الحالي تلقائياً</button>
+                    <input type="text" id="clientLocationInput" placeholder="رابط الموقع" style="margin-top: 8px;" readonly>
+                </div>
+                <button type="button" class="btn-primary" style="margin-top: 10px;" onclick="saveClientData()">حفظ والدخول للمتجر</button>
+            </div>
+        </div>
+
+        <!-- 11. تصفح المنتجات والمتاجر -->
+        <div class="screen" id="productsScreen">
+            <div class="hdr">
+                <div class="hdr-row">
+                    <button type="button" class="icon-btn" id="prodBackBtn" onclick="productsBack()">←</button>
+                    <div class="hdr-title"><small id="hdrSub"></small><b id="productsTitle">مطاعم وبقالة</b></div>
+                    <button type="button" class="icon-btn" onclick="goToScreen('clientOrdersScreen')">📋</button>
+                </div>
+                <div class="search-box"><input type="text" id="productSearchInput" placeholder="🔍 ابحث عن مطعم أو منتج..." oninput="renderProducts()"></div>
+            </div>
+            <div class="chips" id="catChips"></div>
+            <div id="productsListContainer"></div>
+
+            <div class="cart-bar" id="cartBar" style="display: none;" onclick="goToScreen('cartScreen')">
+                <span>🛒 عرض السلة (<span id="cartCount">0</span>)</span>
+                <span id="cartTotal">0 ج.م</span>
+            </div>
+        </div>
+
+        <!-- 12. سلة المشتريات -->
+        <div class="screen" id="cartScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('productsScreen')">←</button>
+                <h2>سلة المشتريات</h2>
+                <div></div>
+            </div>
+            
+            <p style="font-size:11px; color:#f1c40f; margin-top:5px;">💡 يمكنك الشراء من حتى 3 أماكن مختلفة في أوردر واحد.</p>
+            <div id="cartItemsContainer" style="margin-top: 10px; flex: 1;"></div>
+
+            <div style="border-top: 1px solid #333; padding-top: 12px; margin-top: 10px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-gray); margin-bottom: 5px;">
+                    <span>سعر المنتجات:</span>
+                    <span id="cartProductsTotal">0 ج.م</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13px; color: #f1c40f; margin-bottom: 8px;">
+                    <span>إجمالي الدليفري:</span>
+                    <span id="cartDeliveryTotal">0 ج.م</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 17px; font-weight: bold; margin-bottom: 12px; border-top: 1px dashed #444; padding-top: 8px;">
+                    <span>الإجمالي الكلي:</span>
+                    <span id="cartScreenTotal" style="color: var(--primary-red);">0 ج.م</span>
+                </div>
+                <button type="button" class="btn-primary" onclick="confirmAndSubmitCart()">🛒 اطلب الآن (تأكيد الطلب)</button>
+            </div>
+        </div>
+
+        <!-- 13. تتبع طلبات العميل -->
+        <div class="screen" id="clientOrdersScreen">
+            <div class="top-bar">
+                <button type="button" class="icon-btn" onclick="goToScreen('productsScreen')">←</button>
+                <h2>حالة طلباتي</h2>
+                <div></div>
+            </div>
+            <div id="clientOrdersContainer" style="margin-top: 10px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== رسائل التطبيق (بدل نافذة المتصفح) =====
+        function appDialog(msg, buttons) {
+            const wrap = document.getElementById('appMsgWrap');
+            const box = document.getElementById('appMsgBox');
+            const raw = String(msg);
+            const isErr = /❌|عذراً|غير صحيحة|برجاء|يرجى|تأكد|فارغة|خطأ|غير متصل|الحد الأقصى|مش قادر/.test(raw);
+            const isOk = !isErr && /✔|✅|تم |شكراً|نجاح/.test(raw);
+            box.className = 'app-msg' + (isOk ? ' ok' : '');
+            document.getElementById('appMsgIcon').textContent = isErr ? '⚠️' : isOk ? '✅' : (/⏳/.test(raw) ? '⏳' : 'ℹ️');
+            document.getElementById('appMsgText').textContent = raw.replace(/^\s*(?:[✔✅❌⚠⏳\uFE0F])+\s*/u, '');
+            const row = document.getElementById('appMsgBtns');
+            row.innerHTML = '';
+            buttons.forEach(b => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.textContent = b.label;
+                if (b.sec) el.className = 'sec';
+                el.onclick = () => { wrap.classList.remove('show'); if (b.fn) b.fn(); };
+                row.appendChild(el);
+            });
+            wrap.classList.add('show');
+        }
+        window.alert = function (msg) { appDialog(msg, [{ label: 'حسناً' }]); };
+        function appConfirm(msg, onYes) { appDialog(msg, [{ label: 'تأكيد', fn: onYes }, { label: 'إلغاء', sec: true }]); }
+
+        let _toastT = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('show'), 1600);
+        }
+        // ===== حالة الاتصال =====
+        function updateOnlineBar() { document.getElementById('offlineBar').style.display = navigator.onLine ? 'none' : 'flex'; }
+        window.addEventListener('online', updateOnlineBar);
+        window.addEventListener('offline', updateOnlineBar);
+        updateOnlineBar();
+
+        // ===== المطاعم =====
+        let currentRestaurant = null;
+        let currentCat = 'all';
+
+        // ===== الإعلانات =====
+        function escHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        let currentAd = JSON.parse(localStorage.getItem('electricity_ad') || 'null');
+        let adDraft = null;
+        const AD_TPL = {
+            fire: { n: 'ناري', bg: 'linear-gradient(160deg,#ff5a4d,#8a0f0f)', fg: '#fff', ac: '#ffd54a' },
+            gold: { n: 'أسود وذهبي', bg: 'linear-gradient(160deg,#1a1a1a,#3b3b3b)', fg: '#f6c945', ac: '#fff' },
+            fresh: { n: 'أخضر', bg: 'linear-gradient(160deg,#2ecc71,#0b5d2a)', fg: '#fff', ac: '#fff3b0' },
+            night: { n: 'ليلي', bg: 'linear-gradient(160deg,#34495e,#0d1117)', fg: '#fff', ac: '#ff6b6b' },
+            photo: { n: 'صورة بخلفية', bg: '#000', fg: '#fff', ac: '#ffd54a' },
+            img: { n: 'صورة جاهزة', bg: '#000', fg: '#fff', ac: '#fff' }
+        };
+        function adHtml(ad) {
+            const t = AD_TPL[ad.tpl], img = ad.img ? escHtml(ad.img) : '';
+            if (!t || ad.tpl === 'img') return img ? `<img src="${img}" style="width:100%;height:100%;object-fit:cover;display:block" alt="">` : '';
+            const photo = ad.tpl === 'photo' && img;
+            return `<div class="adx" style="background:${t.bg};color:${t.fg}">${photo ? `<img class="adx-bg" src="${img}" alt=""><div class="adx-ov"></div>` : ''}<div class="adx-in" style="justify-content:${photo ? 'flex-end' : 'center'}">${!photo && img ? `<img class="adx-pic" src="${img}" alt="">` : ''}${ad.title ? `<h2>${escHtml(ad.title)}</h2>` : ''}${ad.sub ? `<span class="adx-sub" style="background:${t.ac};color:#1a1a1a">${escHtml(ad.sub)}</span>` : ''}</div></div>`;
+        }
+        function compressImage(file, maxDim, cb) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; } else { w = Math.round(w * maxDim / h); h = maxDim; } }
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    cb(c.toDataURL('image/jpeg', 0.75));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function onAdFileChosen(e) {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            compressImage(f, 900, (d) => { adDraft.img = d; document.getElementById('adImgUrl').value = ''; updateAdPreview(); });
+        }
+        function onAdUrl() { adDraft.img = document.getElementById('adImgUrl').value.trim(); updateAdPreview(); }
+        function pickTpl(k) { adDraft.tpl = k; drawAdEditor(); }
+        function drawAdEditor() {
+            document.getElementById('tplRow').innerHTML = Object.keys(AD_TPL).map(k => `<button type="button" class="tpl ${adDraft.tpl === k ? 'on' : ''}" style="background:${AD_TPL[k].bg}" onclick="pickTpl('${k}')">${AD_TPL[k].n}</button>`).join('');
+            updateAdPreview();
+        }
+        function updateAdPreview() {
+            adDraft.title = document.getElementById('adTitle').value.trim();
+            adDraft.sub = document.getElementById('adSub').value.trim();
+            adDraft.mode = document.getElementById('adModeSelect').value;
+            const box = document.getElementById('adPreviewBox');
+            box.className = 'ad-prev ' + adDraft.mode;
+            box.innerHTML = adHtml(adDraft) || '<p class="muted">المعاينة هتظهر هنا</p>';
+        }
+        function renderAdsScreen() {
+            adDraft = Object.assign({ tpl: currentAd && !currentAd.tpl ? 'img' : 'fire', title: '', sub: '', img: '', mode: 'small' }, currentAd || {});
+            document.getElementById('adTitle').value = adDraft.title;
+            document.getElementById('adSub').value = adDraft.sub;
+            document.getElementById('adModeSelect').value = adDraft.mode;
+            document.getElementById('adImgUrl').value = (adDraft.img && !adDraft.img.startsWith('data:')) ? adDraft.img : '';
+            drawAdEditor();
+        }
+        function saveAd() {
+            updateAdPreview();
+            const d = adDraft;
+            if ((d.tpl === 'img' || d.tpl === 'photo') && !d.img) return alert("برجاء اختيار صورة للإعلان أولاً");
+            if (!d.img && !d.title) return alert("اكتب عنوان الإعلان على الأقل");
+            const ad = { tpl: d.tpl, title: d.title, sub: d.sub, img: d.img, mode: d.mode, id: Date.now() };
+            try { localStorage.setItem('electricity_ad', JSON.stringify(ad)); }
+            catch (e) { return alert("❌ الصورة كبيرة والتخزين ممتلئ، جرّب صورة أصغر"); }
+            currentAd = ad;
+            cloudSetAd(ad);
+            alert("✔ تم حفظ الإعلان وهيظهر عند فتح التطبيق");
+        }
+        function deleteAd() {
+            if (!currentAd) return alert("لا يوجد إعلان حالياً");
+            appConfirm("حذف الإعلان الحالي؟", () => { localStorage.removeItem('electricity_ad'); currentAd = null; cloudSetAd(null); renderAdsScreen(); });
+        }
+        function showAd() {
+            if (!currentAd || !(currentAd.img || currentAd.title)) return;
+            adShownOnce = true;
+            const host = document.getElementById('adHost');
+            const full = currentAd.mode === 'full';
+            host.innerHTML = `<div class="ad-overlay ${full ? 'full' : ''}"><div class="ad-box ${full ? 'full' : 'small'}">${adHtml(currentAd)}<button type="button" class="ad-close" id="adCloseBtn" disabled>5</button></div></div>`;
+            let left = 5;
+            const btn = document.getElementById('adCloseBtn');
+            const t = setInterval(() => {
+                left--;
+                if (left <= 0) { clearInterval(t); btn.disabled = false; btn.textContent = '✕ إغلاق'; btn.onclick = () => { host.innerHTML = ''; }; }
+                else btn.textContent = left;
+            }, 1000);
+        }
+
+        // ===== المزامنة مع Firebase =====
+        // المزامنة بين كل الأجهزة شغالة على مشروع Firebase ده (مسار delivery/ منفصل عن تطبيق المستر)
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDoABI8QBzbfymKKL_wcorLWTWS0UYO37Y",
+            authDomain: "amr-gawish-platform.firebaseapp.com",
+            databaseURL: "https://amr-gawish-platform-default-rtdb.firebaseio.com",
+            projectId: "amr-gawish-platform",
+            storageBucket: "amr-gawish-platform.firebasestorage.app",
+            messagingSenderId: "665841783959",
+            appId: "1:665841783959:web:1de1fda02447f2652fc5d2",
+            measurementId: "G-L8J51SYH81"
+        };
+        let fbDB = null, fbApi = null, adShownOnce = false, _cloudErrT = 0;
+        const cloudSynced = { products: {}, orders: {}, couriers: {} };
+        const cloudFirst = { products: true, orders: true, couriers: true, ad: true };
+        const CLOUD_COLS = {
+            products: { get: () => products, set: v => { products = v; }, key: p => String(p.id) },
+            orders: { get: () => orders, set: v => { orders = v; }, key: o => String(o.id) },
+            couriers: { get: () => deliveryCouriers, set: v => { deliveryCouriers = v; }, key: c => String(c.phone || c.name).replace(/[.$#\[\]\/]/g, '_') }
+        };
+        function cloudFail(e) {
+            console.log(e);
+            if (Date.now() - _cloudErrT < 15000) return;
+            _cloudErrT = Date.now();
+            alert("❌ فشل الحفظ على السيرفر. تأكد من النت.");
+        }
+        function localCacheOnly() {
+            localStorage.setItem('electricity_products', JSON.stringify(products));
+            localStorage.setItem('electricity_orders', JSON.stringify(orders));
+            localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
+        }
+        function pushCloud() {
+            if (!fbDB) return;
+            const { ref, set, remove } = fbApi;
+            Object.keys(CLOUD_COLS).forEach(col => {
+                const cur = {};
+                CLOUD_COLS[col].get().forEach(it => { cur[CLOUD_COLS[col].key(it)] = it; });
+                Object.keys(cur).forEach(k => {
+                    const str = JSON.stringify(cur[k]);
+                    if (cloudSynced[col][k] !== str) {
+                        cloudSynced[col][k] = str;
+                        set(ref(fbDB, `delivery/${col}/${k}`), JSON.parse(str)).catch(cloudFail);
+                    }
+                });
+                Object.keys(cloudSynced[col]).forEach(k => {
+                    if (!(k in cur)) { delete cloudSynced[col][k]; remove(ref(fbDB, `delivery/${col}/${k}`)).catch(cloudFail); }
+                });
+            });
+        }
+        function cloudRerender() {
+            const a = document.querySelector('.screen.active');
+            if (a) {
+                const m = { productsScreen: 'renderProducts', clientOrdersScreen: 'renderClientOrders', deliveryOrdersScreen: 'renderDeliveryOrders', adminDetailsScreen: 'renderAdminDetails', adminPendingCouriersScreen: 'renderAdminPendingCouriers', adminDeliveryListScreen: 'renderAdminDeliveryList', adminResignedListScreen: 'renderAdminResignedList', cartScreen: 'renderCartScreen', adminDashboardScreen: 'updateAdminStats' };
+                if (m[a.id] && typeof window[m[a.id]] === 'function') window[m[a.id]]();
+            }
+            checkCourierNotice();
+        }
+        function cloudListen(col) {
+            const { ref, onValue } = fbApi;
+            onValue(ref(fbDB, `delivery/${col}`), snap => {
+                const first = cloudFirst[col]; cloudFirst[col] = false;
+                if (!snap.exists() && first) { cloudSynced[col] = {}; pushCloud(); return; }
+                const val = snap.val() || {};
+                cloudSynced[col] = {};
+                Object.keys(val).forEach(k => { cloudSynced[col][k] = JSON.stringify(val[k]); });
+                CLOUD_COLS[col].set(Object.values(val));
+                localCacheOnly(); cloudRerender();
+            }, e => console.log(e));
+        }
+        function cloudSetAd(ad) {
+            if (!fbDB) return;
+            const { ref, set, remove } = fbApi;
+            (ad ? set(ref(fbDB, 'delivery/ad'), ad) : remove(ref(fbDB, 'delivery/ad'))).catch(cloudFail);
+        }
+        function cloudListenAd() {
+            const { ref, onValue } = fbApi;
+            onValue(ref(fbDB, 'delivery/ad'), snap => {
+                const first = cloudFirst.ad; cloudFirst.ad = false;
+                if (!snap.exists() && first) { if (currentAd) cloudSetAd(currentAd); return; }
+                currentAd = snap.exists() ? snap.val() : null;
+                try { currentAd ? localStorage.setItem('electricity_ad', JSON.stringify(currentAd)) : localStorage.removeItem('electricity_ad'); } catch (e) {}
+                if (first && currentAd && !adShownOnce) showAd();
+            }, e => console.log(e));
+        }
+        async function initCloud() {
+            if (!FIREBASE_CONFIG) return;
+            try {
+                const base = 'https://www.gstatic.com/firebasejs/10.14.1/';
+                const [a, d] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-database.js')]);
+                fbDB = d.getDatabase(a.initializeApp(FIREBASE_CONFIG)); fbApi = d;
+                ['products', 'orders', 'couriers'].forEach(cloudListen);
+                cloudListenAd();
+            } catch (e) { console.log(e); if (navigator.onLine) alert("❌ مش قادر أتصل بالسيرفر. تأكد من النت وإعدادات Firebase."); }
+        }
+
+        window.addEventListener('online', () => { if (!fbDB) initCloud(); });
+        window.addEventListener('load', () => {
+            setTimeout(showAd, 300);
+            checkCourierNotice();
+            initCloud();
+            if (localStorage.getItem('electricity_client')) checkClientAuth();
+        });
+
+        let products = JSON.parse(localStorage.getItem('electricity_products')) || [
+            { id: 1, name: "جبنة رومي فاخرة", category: "سوبر ماركت وبقالة", price: 65, deliveryFee: 15, restaurant: "سوبر ماركت النور", restAddress: "الشارع الرئيسي", image: "https://via.placeholder.com/150", storeImage: "https://via.placeholder.com/150" },
+            { id: 2, name: "وجبة برجر مشوي", category: "وجبات سريعة ومطاعم", price: 120, deliveryFee: 20, restaurant: "مطعم التحرير", restAddress: "شارع المحطة", image: "https://via.placeholder.com/150", storeImage: "https://via.placeholder.com/150" }
+        ];
+        let orders = JSON.parse(localStorage.getItem('electricity_orders')) || [];
+        let deliveryCouriers = JSON.parse(localStorage.getItem('electricity_couriers')) || []; 
+        let cart = JSON.parse(localStorage.getItem('electricity_cart')) || [];
+        
+        let currentClient = null;
+        let currentActiveDelivery = null; 
+        let tempProductImage = "";
+        let tempStoreImage = "";
+        let tempIdFront = "";
+        let tempIdBack = "";
+        let isAdminMode = false;
+        const adminSecretPassword = "9876#Admin";
+
+        function saveData() {
+            localStorage.setItem('electricity_products', JSON.stringify(products));
+            localStorage.setItem('electricity_orders', JSON.stringify(orders));
+            localStorage.setItem('electricity_couriers', JSON.stringify(deliveryCouriers));
+            localStorage.setItem('electricity_cart', JSON.stringify(cart));
+            if (typeof pushCloud === 'function') pushCloud();
+        }
+
+        function goToScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            if(screenId === 'adminDashboardScreen') updateAdminStats();
+            if(screenId === 'adsScreen') renderAdsScreen();
+            if(screenId === 'addProductScreen') refreshSectionList();
+            if(screenId === 'adminDetailsScreen') renderAdminDetails();
+            if(screenId === 'adminDeliveryListScreen') renderAdminDeliveryList();
+            if(screenId === 'adminResignedListScreen') renderAdminResignedList();
+            if(screenId === 'adminPendingCouriersScreen') renderAdminPendingCouriers();
+            if(screenId === 'deliveryOrdersScreen') renderDeliveryOrders();
+            if(screenId === 'productsScreen') {
+                document.getElementById('productSearchInput').value = "";
+                currentRestaurant = null;
+                renderProducts();
+                updateCartBar();
+            } else {
+                document.getElementById('cartBar').style.display = 'none';
+            }
+            if(screenId === 'cartScreen') renderCartScreen();
+            if(screenId === 'clientOrdersScreen') renderClientOrders();
+        
+            const nav = document.getElementById('bottomNav');
+            nav.style.display = (['productsScreen','cartScreen','clientOrdersScreen'].includes(screenId) && !isAdminMode) ? 'flex' : 'none';
+            nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === screenId));
+        }
+
+        function checkClientAuth() {
+            isAdminMode = false;
+            let savedClient = localStorage.getItem('electricity_client');
+            if (savedClient) {
+                currentClient = JSON.parse(savedClient);
+                goToScreen('productsScreen');
+            } else {
+                goToScreen('clientAuthScreen');
+            }
+        }
+
+        function openAdminProductManage() {
+            isAdminMode = true;
+            goToScreen('productsScreen');
+        }
+
+        function openAddProductMode() {
+            resetProductForm();
+            goToScreen('addProductScreen');
+        }
+
+        // الدخول السرّي للدليفري (5 ضغطات)
+        const secretDeliveryTitle = document.getElementById('secretDeliveryTitle');
+        let deliveryClickCount = 0, deliveryClickTimer = null;
+        secretDeliveryTitle.addEventListener('click', () => {
+            deliveryClickCount++;
+            if (deliveryClickCount === 1) {
+                deliveryClickTimer = setTimeout(() => { deliveryClickCount = 0; }, 800);
+            } else if (deliveryClickCount === 5) {
+                clearTimeout(deliveryClickTimer);
+                deliveryClickCount = 0;
+                checkDeliverySavedStatus();
+                goToScreen('deliveryLoginScreen');
+            }
+        });
+
+        let courierMode = 'login';
+        function setCourierMode(m) {
+            courierMode = m;
+            document.getElementById('deliveryLoginSection').style.display = m === 'login' ? 'block' : 'none';
+            document.getElementById('deliveryNewUserSection').style.display = m === 'new' ? 'block' : 'none';
+            document.getElementById('deliveryExistingUserSection').style.display = m === 'welcome' ? 'block' : 'none';
+            document.getElementById('deliveryPassLabel').textContent = m === 'new' ? 'اختر كلمة سر لحسابك *' : 'الباسورد *';
+            document.getElementById('deliveryMainBtn').textContent = m === 'new' ? 'إرسال طلب التسجيل للأدمن' : 'دخول لوحة الدليفري';
+            const t = document.getElementById('deliveryToggleBtn');
+            t.style.display = m === 'welcome' ? 'none' : 'block';
+            t.textContent = m === 'new' ? 'عندي حساب بالفعل؟ دخول' : 'مندوب جديد؟ سجّل هنا';
+        }
+        function toggleCourierMode() {
+            setCourierMode(courierMode === 'new' ? 'login' : 'new');
+            document.getElementById('deliveryPasswordInput').value = '';
+        }
+        function checkDeliverySavedStatus() {
+            let phone = localStorage.getItem('courier_phone');
+            if (!phone) {
+                const old = localStorage.getItem('active_courier_name');
+                const oc = old && deliveryCouriers.find(x => x.name === old);
+                if (oc) { phone = oc.phone; localStorage.setItem('courier_phone', phone); }
+            }
+            const c = phone && deliveryCouriers.find(x => x.phone === phone);
+            if (c) { document.getElementById('welcomeBackName').innerText = c.name; setCourierMode('welcome'); }
+            else setCourierMode('login');
+            document.getElementById('deliveryPasswordInput').value = '';
+            tempIdFront = ""; tempIdBack = "";
+            document.getElementById('idFrontPreview').style.display = 'none';
+            document.getElementById('idBackPreview').style.display = 'none';
+        }
+        function courierBlockMsg(c) {
+            if (c.status === 'resigned') return "❌ عذراً، تم تسجيل استقالتك من العمل كدليفري ولا يمكنك الدخول.";
+            if (c.approvalStatus === 'rejected') return "❌ عذراً، تم رفض طلبك كعامل دليفري.";
+            if (c.approvalStatus === 'pending') return "⏳ طلبك لسه عند الأدمن، وهيجيلك إشعار أول ما يوافق.";
+            return '';
+        }
+        function enterCourier(c) {
+            localStorage.setItem('courier_phone', c.phone);
+            localStorage.setItem('active_courier_name', c.name);
+            localStorage.setItem('courier_notice', c.approvalStatus || 'accepted');
+            currentActiveDelivery = c.name;
+            document.getElementById('currentDeliveryNameDisplay').innerText = c.name;
+            goToScreen('deliveryOrdersScreen');
+        }
+        function verifyDeliveryLogin() {
+            const pass = document.getElementById('deliveryPasswordInput').value.trim();
+            if (!pass) return alert("برجاء إدخال كلمة السر!");
+            if (courierMode === 'new') {
+                const name = document.getElementById('deliveryUsernameInput').value.trim();
+                const phone = document.getElementById('deliveryPhoneInput').value.trim();
+                const experience = document.getElementById('deliveryExperienceInput').value;
+                if (!name || !phone) return alert("برجاء إدخال الاسم ورقم الهاتف!");
+                if (phone.length !== 11) return alert("رقم الهاتف يجب أن يكون 11 رقمًا بدقة!");
+                if (!tempIdFront || !tempIdBack) return alert("برجاء رفع صورتي البطاقة الشخصية (الوجه والظهر)!");
+                if (deliveryCouriers.some(c => c.phone === phone)) {
+                    setCourierMode('login');
+                    document.getElementById('deliveryLoginPhone').value = phone;
+                    return alert("الرقم ده مسجّل قبل كده. اكتب الباسورد وادخل.");
+                }
+                deliveryCouriers.push({ name, phone, pass, experience, idFront: tempIdFront, idBack: tempIdBack, approvalStatus: 'pending', status: 'active' });
+                saveData();
+                localStorage.setItem('courier_phone', phone);
+                localStorage.setItem('active_courier_name', name);
+                localStorage.setItem('courier_notice', 'pending');
+                alert("⏳ تم إرسال طلبك للأدمن.\nهيجيلك إشعار أول ما يوافق عليك.");
+                return goToScreen('homeScreen');
+            }
+            const phone = courierMode === 'welcome' ? localStorage.getItem('courier_phone') : document.getElementById('deliveryLoginPhone').value.trim();
+            const c = deliveryCouriers.find(x => x.phone === phone);
+            if (!c) return alert("❌ الرقم ده مش مسجّل. لو مندوب جديد اضغط (مندوب جديد؟ سجّل هنا).");
+            if (c.pass !== pass) return alert("❌ كلمة السر غير صحيحة!");
+            const block = courierBlockMsg(c);
+            if (block) return alert(block);
+            enterCourier(c);
+        }
+        function checkCourierNotice() {
+            const ph = localStorage.getItem('courier_phone');
+            const c = ph && deliveryCouriers.find(x => x.phone === ph);
+            if (!c) return;
+            const last = localStorage.getItem('courier_notice'), cur = c.approvalStatus || 'accepted';
+            if (cur !== 'pending' && cur !== last) {
+                localStorage.setItem('courier_notice', cur);
+                alert(cur === 'accepted' ? "✔ تم قبولك كدليفري! تقدر تدخل دلوقتي بالباسورد." : "❌ عذراً، تم رفض طلبك كدليفري.");
+            }
+        }
+
+        function deliveryResign() {
+            appConfirm("هل أنت متأكد من الاستقالة؟", () => {
+                let courierObj = deliveryCouriers.find(c => c.name === currentActiveDelivery);
+                if(courierObj) { 
+                    courierObj.status = 'resigned'; 
+                    saveData(); 
+                }
+                localStorage.removeItem('active_courier_name'); localStorage.removeItem('courier_phone'); localStorage.removeItem('courier_notice');
+                currentActiveDelivery = null;
+                alert("تم إنهاء عملك وتسجيل استقالتك بنجاح.");
+                goToScreen('homeScreen');
+            });
+        }
+
+        // دخول الأدمن بالضغط المطول
+        const lightningBtn = document.getElementById('lightningBtn');
+        let pressTimer = null;
+        lightningBtn.addEventListener('mousedown', () => { pressTimer = setTimeout(() => { goToScreen('adminLoginScreen'); }, 1000); });
+        lightningBtn.addEventListener('mouseup', () => clearTimeout(pressTimer));
+        lightningBtn.addEventListener('touchstart', () => { pressTimer = setTimeout(() => { goToScreen('adminLoginScreen'); }, 1000); });
+        lightningBtn.addEventListener('touchend', () => clearTimeout(pressTimer));
+
+        function verifyAdminPassword() {
+            if (document.getElementById('adminPasswordInput').value === adminSecretPassword) {
+                document.getElementById('adminPasswordInput').value = "";
+                goToScreen('adminDashboardScreen');
+            } else { alert("كلمة السر غير صحيحة!"); }
+        }
+
+        function getLocation() {
+            if (!navigator.geolocation) return alert("❌ جهازك لا يدعم تحديد الموقع");
+            navigator.geolocation.getCurrentPosition((pos) => {
+                document.getElementById('clientLocationInput').value = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                alert("✔ تم تحديد موقعك بنجاح!");
+            }, (err) => {
+                alert(err.code === 1 ? "❌ تم رفض إذن الموقع. فعّل إذن الموقع للتطبيق من إعدادات الهاتف."
+                    : err.code === 3 ? "❌ انتهى الوقت أثناء تحديد الموقع. اتأكد إن الـ GPS شغال وجرّب تاني."
+                    : "❌ مش قادر أحدد موقعك. اتأكد إن الـ GPS شغال.");
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        }
+
+        function saveClientData() {
+            const name = document.getElementById('clientNameInput').value;
+            const phone = document.getElementById('clientPhoneInput').value;
+            const address = document.getElementById('clientAddressInput').value;
+            const location = document.getElementById('clientLocationInput').value || "غير محدد";
+
+            if (!name || !phone || !address) return alert("يرجى ملء البيانات الإجبارية");
+            currentClient = { name, phone, address, location };
+            localStorage.setItem('electricity_client', JSON.stringify(currentClient));
+            goToScreen('productsScreen');
+        }
+
+        function triggerFileInput(id, event) {
+            if(event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            document.getElementById(id).click();
+        }
+
+        function previewProductImage(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    tempProductImage = event.target.result;
+                    document.getElementById('productImagePreview').src = tempProductImage;
+                    document.getElementById('productImagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewStoreImage(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    tempStoreImage = event.target.result;
+                    document.getElementById('storeImagePreview').src = tempStoreImage;
+                    document.getElementById('storeImagePreview').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function previewIdImage(e, type) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    if (type === 'front') {
+                        tempIdFront = event.target.result;
+                        document.getElementById('idFrontPreview').src = tempIdFront;
+                        document.getElementById('idFrontPreview').style.display = 'block';
+                    } else {
+                        tempIdBack = event.target.result;
+                        document.getElementById('idBackPreview').src = tempIdBack;
+                        document.getElementById('idBackPreview').style.display = 'block';
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function openEditProduct(id) {
+            const prod = products.find(p => p.id === id);
+            if (!prod) return;
+
+            document.getElementById('addProductTitle').innerText = "تعديل المنتج";
+            document.getElementById('editProductId').value = prod.id;
+            document.getElementById('newProductName').value = prod.name;
+            document.getElementById('productCategory').value = prod.category;
+            document.getElementById('productSection').value = prod.section || '';
+            document.getElementById('newProductPrice').value = prod.price;
+            document.getElementById('newDeliveryFee').value = prod.deliveryFee || 0;
+            document.getElementById('restaurantName').value = prod.restaurant;
+            document.getElementById('restaurantAddress').value = prod.restAddress;
+            
+            if (prod.image) {
+                tempProductImage = prod.image;
+                document.getElementById('productImagePreview').src = prod.image;
+                document.getElementById('productImagePreview').style.display = 'block';
+            }
+            if (prod.storeImage) {
+                tempStoreImage = prod.storeImage;
+                document.getElementById('storeImagePreview').src = prod.storeImage;
+                document.getElementById('storeImagePreview').style.display = 'block';
+            }
+            goToScreen('addProductScreen');
+        }
+
+        function saveProduct() {
+            const editId = document.getElementById('editProductId').value;
+            const name = document.getElementById('newProductName').value;
+            const category = document.getElementById('productCategory').value;
+            const section = (document.getElementById('productSection').value || '').trim() || 'المنتجات';
+            const price = parseFloat(document.getElementById('newProductPrice').value);
+            const deliveryFee = parseFloat(document.getElementById('newDeliveryFee').value) || 0;
+            const restaurant = document.getElementById('restaurantName').value;
+            const restAddress = document.getElementById('restaurantAddress').value;
+
+            if (!name || isNaN(price) || !restaurant || !restAddress) return alert("برجاء إكمال البيانات المطلوبة");
+
+            if (editId) {
+                let prod = products.find(p => p.id == editId);
+                if (prod) {
+                    prod.name = name;
+                    prod.category = category;
+                    prod.section = section;
+                    prod.price = price;
+                    prod.deliveryFee = deliveryFee;
+                    prod.restaurant = restaurant;
+                    prod.restAddress = restAddress;
+                    if(tempProductImage) prod.image = tempProductImage;
+                    if(tempStoreImage) prod.storeImage = tempStoreImage;
+                }
+            } else {
+                products.push({
+                    id: Date.now(),
+                    name, category, section, price, deliveryFee, restaurant, restAddress,
+                    image: tempProductImage || 'https://via.placeholder.com/150',
+                    storeImage: tempStoreImage || 'https://via.placeholder.com/150'
+                });
+            }
+
+            saveData();
+            alert("تم حفظ المنتج والمحل بنجاح!");
+            resetProductForm();
+            goToScreen('adminDashboardScreen');
+        }
+
+        function resetProductForm() {
+            document.getElementById('addProductTitle').innerText = "إضافة منتج جديد";
+            document.getElementById('editProductId').value = "";
+            document.getElementById('productSection').value = "";
+            document.getElementById('newProductName').value = "";
+            document.getElementById('newProductPrice').value = "";
+            document.getElementById('newDeliveryFee').value = "";
+            document.getElementById('restaurantName').value = "";
+            document.getElementById('restaurantAddress').value = "";
+            document.getElementById('productImagePreview').style.display = 'none';
+            document.getElementById('storeImagePreview').style.display = 'none';
+            tempProductImage = ""; tempStoreImage = "";
+        }
+
+        function deleteProduct(prodId) {
+            appConfirm("هل أنت متأكد من الحذف؟", () => {
+                products = products.filter(p => p.id !== prodId);
+                saveData();
+                renderProducts();
+            });
+        }
+
+        function secName(p) { return (p.section || '').trim() || 'المنتجات'; }
+        function setCat(c) { currentCat = c; renderProducts(); }
+        function refreshSectionList() {
+            const sl = document.getElementById('sectionList'), rl = document.getElementById('restDataList');
+            if (!sl || !rl) return;
+            sl.innerHTML = [...new Set(products.map(secName))].map(x => `<option value="${escHtml(x)}">`).join('');
+            rl.innerHTML = [...new Set(products.map(p => p.restaurant))].map(x => `<option value="${escHtml(x)}">`).join('');
+        }
+        function productRowHtml(p) {
+            const adm = isAdminMode ? `<div class="padm"><button type="button" class="admin-btn" onclick="openEditProduct(${p.id})">✏️</button><button type="button" class="admin-btn" style="background:var(--primary-red);" onclick="deleteProduct(${p.id})">✕</button></div>` : '';
+            return `<div class="prow"><div class="prow-info"><h5>${escHtml(p.name)}</h5><p class="pr">${p.price} ج.م</p>${adm}</div><div class="prow-img"><img src="${p.image}" alt=""><button type="button" class="padd" onclick="addToCart(${p.id})">+</button></div></div>`;
+        }
+        function renderProducts() {
+            const box = document.getElementById('productsListContainer'), chips = document.getElementById('catChips');
+            const q = document.getElementById('productSearchInput').value.toLowerCase().trim();
+            const title = document.getElementById('productsTitle'), sub = document.getElementById('hdrSub'), back = document.getElementById('prodBackBtn');
+            if (currentRestaurant) {
+                const items = products.filter(p => p.restaurant === currentRestaurant);
+                const first = items.find(p => p.storeImage) || items[0] || {};
+                title.textContent = currentRestaurant; sub.textContent = first.restAddress || ''; back.style.visibility = 'visible';
+                const list = items.filter(p => !q || p.name.toLowerCase().includes(q));
+                const secs = [...new Set(list.map(secName))];
+                chips.className = 'chips sticky';
+                chips.innerHTML = secs.length > 1 ? secs.map((x, i) => `<button type="button" class="chip" onclick="document.getElementById('sec_${i}').scrollIntoView({behavior:'smooth',block:'start'})">${escHtml(x)}</button>`).join('') : '';
+                box.innerHTML = `<div class="rcover" style="background-image:url('${first.storeImage || first.image || ''}')"><div><h3>${escHtml(currentRestaurant)}</h3><p>📍 ${escHtml(first.restAddress || '')} · 🛵 توصيل ${first.deliveryFee || 0} ج.م</p></div></div>`
+                    + (secs.length ? secs.map((x, i) => `<div class="psec" id="sec_${i}"><h3>${escHtml(x)}</h3>${list.filter(p => secName(p) === x).map(productRowHtml).join('')}</div>`).join('') : `<div class="empty-state"><p>لا توجد منتجات مطابقة</p></div>`);
+            } else {
+                title.textContent = 'مطاعم وبقالة';
+                sub.textContent = 'التوصيل إلى: ' + ((typeof currentClient !== 'undefined' && currentClient && currentClient.address) || 'عنوانك');
+                back.style.visibility = 'visible';
+                chips.className = 'chips';
+                chips.innerHTML = ['all', ...new Set(products.map(p => p.category))].map(c => `<button type="button" class="chip ${currentCat === c ? 'on' : ''}" data-c="${escHtml(c)}" onclick="setCat(this.dataset.c)">${c === 'all' ? 'الكل' : escHtml(c)}</button>`).join('');
+                const names = [...new Set(products.map(p => p.restaurant))].filter(n => {
+                    const items = products.filter(p => p.restaurant === n);
+                    if (currentCat !== 'all' && !items.some(p => p.category === currentCat)) return false;
+                    return !q || n.toLowerCase().includes(q) || items.some(p => p.name.toLowerCase().includes(q));
+                });
+                window._restList = names;
+                box.innerHTML = names.length ? names.map((n, i) => {
+                    const items = products.filter(p => p.restaurant === n);
+                    const first = items.find(p => p.storeImage) || items[0] || {};
+                    const fee = Math.min(...items.map(p => p.deliveryFee || 0));
+                    return `<div class="rcard" onclick="openRestaurantByIdx(${i})"><div class="rcard-img" style="background-image:url('${first.storeImage || first.image || ''}')"><span class="rtag">${escHtml(first.category || '')}</span></div><div class="rcard-body"><h4>${escHtml(n)}</h4><p>📍 ${escHtml(first.restAddress || '')}</p><div class="rmeta"><span>🛵 توصيل ${fee} ج.م</span><span>🍽️ ${items.length} صنف</span></div></div></div>`;
+                }).join('') : `<div class="empty-state"><p>لا توجد نتائج مطابقة</p></div>`;
+            }
+        }
+        function openRestaurantByIdx(i) {
+            currentRestaurant = (window._restList || [])[i] || null;
+            document.getElementById('productSearchInput').value = '';
+            renderProducts();
+            document.getElementById('productsScreen').scrollTop = 0;
+        }
+        function productsBack() {
+            if (currentRestaurant) { currentRestaurant = null; document.getElementById('productSearchInput').value = ''; renderProducts(); }
+            else goToScreen('homeScreen');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const currentStores = [...new Set(cart.map(item => item.product.restaurant))];
+            if (!currentStores.includes(product.restaurant) && currentStores.length >= 3) {
+                return alert("عذراً، الحد الأقصى هو الشراء من 3 أماكن مختلفة في أوردر واحد!");
+            }
+
+            const existing = cart.find(item => item.product.id === productId);
+            if (existing) { existing.qty++; } 
+            else { cart.push({ product, qty: 1 }); }
+
+            saveData();
+            updateCartBar();
+            showToast(`تمت إضافة "${product.name}" إلى السلة ✓`);
+        }
+
+        function updateCartBar() {
+            const cartBar = document.getElementById('cartBar');
+            const activeScreen = document.querySelector('.screen.active');
+            if (!activeScreen || activeScreen.id !== 'productsScreen') { cartBar.style.display = 'none'; return; }
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            if (totalQty > 0) {
+                cartBar.style.display = 'flex';
+                document.getElementById('cartCount').innerText = totalQty;
+                let prodTotal = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+                let uniqueStoresFees = [...new Set(cart.map(i => i.product.deliveryFee || 0))].reduce((a, b) => a + b, 0);
+                document.getElementById('cartTotal').innerText = (prodTotal + uniqueStoresFees) + " ج.م";
+            } else { cartBar.style.display = 'none'; }
+        }
+
+        function changeCartQty(index, change) {
+            cart[index].qty += change;
+            if (cart[index].qty <= 0) { cart.splice(index, 1); }
+            saveData();
+            renderCartScreen();
+            updateCartBar();
+        }
+
+        function renderCartScreen() {
+            const container = document.getElementById('cartItemsContainer');
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="empty-state"><p>السلة فارغة حالياً</p></div>`;
+                document.getElementById('cartProductsTotal').innerText = "0 ج.م";
+                document.getElementById('cartDeliveryTotal').innerText = "0 ج.م";
+                document.getElementById('cartScreenTotal').innerText = "0 ج.م";
+                return;
+            }
+
+            let prodTotal = 0;
+            let uniqueStoresMap = {};
+            cart.forEach(item => {
+                uniqueStoresMap[item.product.restaurant] = item.product.deliveryFee || 0;
+                prodTotal += (item.product.price * item.qty);
+            });
+            let delivTotal = Object.values(uniqueStoresMap).reduce((a, b) => a + b, 0);
+
+            container.innerHTML = cart.map((item, index) => `
+                <div class="cart-item-row">
+                    <div>
+                        <h4 style="font-size:13px;">${item.product.name}</h4>
+                        <span style="font-size:10px; color:#f1c40f;">📍 ${item.product.restaurant}</span>
+                        <p style="font-size:12px; color:var(--primary-red); font-weight:bold;">${item.product.price} ج.م</p>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button type="button" class="qty-btn" onclick="changeCartQty(${index}, -1)">-</button>
+                        <span style="font-weight:bold;">${item.qty}</span>
+                        <button type="button" class="qty-btn" onclick="changeCartQty(${index}, 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const grandTotal = prodTotal + delivTotal;
+            document.getElementById('cartProductsTotal').innerText = prodTotal + " ج.م";
+            document.getElementById('cartDeliveryTotal').innerText = delivTotal + " ج.م";
+            document.getElementById('cartScreenTotal').innerText = grandTotal + " ج.م";
+        }
+
+        function confirmAndSubmitCart() {
+            if (cart.length === 0) return alert("السلة فارغة!");
+            appConfirm("هل أنت متأكد من إتمام الطلب؟", () => {
+
+            let savedClient = localStorage.getItem('electricity_client');
+            if (!savedClient) return goToScreen('clientAuthScreen');
+            currentClient = JSON.parse(savedClient);
+
+            let prodTotal = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+            let uniqueStoresMap = {};
+            cart.forEach(item => { uniqueStoresMap[item.product.restaurant] = item.product.deliveryFee || 0; });
+            let delivTotal = Object.values(uniqueStoresMap).reduce((a, b) => a + b, 0);
+            const grandTotal = prodTotal + delivTotal;
+
+            const itemsList = cart.map(i => `${i.product.name} (x${i.qty}) [من: ${i.product.restaurant}]`).join(' ، ');
+            const uniqueRestaurants = [...new Set(cart.map(i => i.product.restaurant))].join(' & ');
+            const uniqueAddresses = [...new Set(cart.map(i => i.product.restAddress))].join(' | ');
+
+            const newOrder = {
+                id: Date.now(),
+                productName: itemsList,
+                productPrice: prodTotal,
+                deliveryFee: delivTotal,
+                totalPrice: grandTotal,
+                restaurant: uniqueRestaurants,
+                restAddress: uniqueAddresses,
+                client: currentClient,
+                status: 'pending', 
+                deliveryName: 'لم يُحدد بعد',
+                deliveryPhone: '',
+                date: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            orders.push(newOrder);
+            cart = [];
+            saveData();
+
+            alert("تم إرسال الطلب بنجاح!");
+            goToScreen('clientOrdersScreen');
+        });
+        }
+
+        function renderClientOrders() {
+            const container = document.getElementById('clientOrdersContainer');
+            let savedClient = localStorage.getItem('electricity_client');
+            if (!savedClient) return;
+
+            let clientData = JSON.parse(savedClient);
+            let myOrders = orders.filter(o => o.client.phone === clientData.phone);
+
+            if (myOrders.length === 0) {
+                container.innerHTML = `<div class="empty-state"><p>لم تقم بعمل أي طلبات حتى الآن.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = myOrders.map(o => {
+                let statusText = "⏳ قيد المراجعة والتجهيز";
+                if(o.status === 'onway') statusText = "🚗 الدليفري في السكة إليك الآن!";
+                if(o.status === 'delivered') statusText = "✔ تم التسليم";
+
+                return `
+                    <div class="order-card ${o.status === 'delivered' ? 'accepted' : ''}">
+                        <h4>📦 تفاصيل الطلب:</h4>
+                        <p style="font-size:12px; color:#fff; margin-bottom:5px;">${o.productName}</p>
+                        <p><strong>الإجمالي المطلوب:</strong> <span style="color:var(--primary-red); font-weight:bold;">${o.totalPrice} ج.م</span></p>
+                        
+                        <div style="margin-top: 8px; padding-top: 6px; border-top: 1px dashed #444;">
+                            <p><strong>الحالة:</strong> <span style="color:${o.status==='onway'?'#f1c40f':o.status==='delivered'?'var(--success-green)':'#fff'}; font-weight:bold;">${statusText}</span></p>
+                            ${o.deliveryName !== 'لم يُحدد بعد' ? `<p><strong>الكابتن:</strong> ${o.deliveryName}</p><a class="call-btn" href="tel:${o.deliveryPhone}">📞 اتصل بالكابتن</a>` : ''}
+                        </div>
+
+                        ${o.status === 'delivered' ? `
+                            <div style="margin-top: 10px; padding-top: 8px; border-top: 1px dashed #555; text-align:center;">
+                                <p style="font-size:13px; color:#f1c40f; font-weight:bold; margin-bottom:4px;">تم التسليم، برجاء التقييم</p>
+                                <div class="rating-stars" id="stars-${o.id}">
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 1)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 2)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 3)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 4)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 5)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 6)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 7)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 8)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 9)">★</span>
+                                    <span class="rating-star" onclick="rateOrder(${o.id}, 10)">★</span>
+                                </div>
+                                <button type="button" class="btn-primary" style="margin-top:8px; padding:8px; font-size:12px;" onclick="finishAndRemoveOrder(${o.id})">إتمام وإخفاء الأوردر</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function rateOrder(orderId, rating) {
+            const container = document.getElementById(`stars-${orderId}`);
+            if(!container) return;
+            const stars = container.querySelectorAll('.rating-star');
+            stars.forEach((star, index) => {
+                if(index < rating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+            let ord = orders.find(o => o.id === orderId);
+            if(ord) { ord.rating = rating; saveData(); }
+        }
+
+        function finishAndRemoveOrder(orderId) {
+            orders = orders.filter(o => o.id !== orderId);
+            saveData();
+            renderClientOrders();
+            alert("شكراً لك! تم تقييم الطلب وإزالته من القائمة بنجاح.");
+        }
+
+        function renderDeliveryOrders() {
+            const container = document.getElementById('deliveryOrdersContainer');
+            let activeOrders = orders.filter(o => o.status !== 'delivered');
+            if (activeOrders.length === 0) return container.innerHTML = `<div class="empty-state"><p>لا توجد طلبات جديدة</p></div>`;
+
+            container.innerHTML = activeOrders.map(o => `
+                <div class="order-card ${o.status === 'onway' ? 'onway' : ''}">
+                    <h4>📦 الطلبات: ${o.productName}</h4>
+                    <div class="section-divider">
+                        <p style="color:#f1c40f; font-weight:bold;">📍 مكان الاستلام: ${o.restaurant}</p>
+                        <p><strong>العنوان:</strong> ${o.restAddress}</p>
+                    </div>
+                    <div class="section-divider">
+                        <p style="color:#3498db; font-weight:bold;">👤 الزبون: ${o.client.name}</p>
+                        <a class="call-btn" href="tel:${o.client.phone}">📞 اتصل بالعميل</a>
+                        <p><strong>العنوان:</strong> ${o.client.address}</p>
+                        ${o.client.location !== "غير محدد" ? `<a href="${o.client.location}" target="_blank" class="map-btn">📍 موقع GPS</a>` : ''}
+                    </div>
+                    <div class="section-divider">
+                        <p><strong>إجمالي التحصيل:</strong> <span style="color:#e74c3c; font-weight:bold;">${o.totalPrice} ج.م</span></p>
+                    </div>
+                    
+                    <div class="delivery-action-btns">
+                        ${o.status === 'pending' ? `
+                            <button type="button" class="btn-primary" onclick="acceptOrder(${o.id})">استلام الأوردر</button>
+                        ` : ''}
+                        ${o.status === 'accepted' ? `
+                            <button type="button" class="btn-onway" onclick="updateOrderStatus(${o.id}, 'onway')">🚗 أنا في السكة</button>
+                        ` : ''}
+                        ${o.status === 'onway' ? `
+                            <button type="button" class="btn-delivered" onclick="updateOrderStatus(${o.id}, 'delivered')">✔️ تم التوصيل</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function acceptOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                let courierObj = deliveryCouriers.find(c => c.name === currentActiveDelivery);
+                order.status = 'accepted';
+                order.deliveryName = currentActiveDelivery;
+                order.deliveryPhone = courierObj ? (courierObj.phone || '') : '';
+                saveData();
+                renderDeliveryOrders();
+            }
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = newStatus;
+                saveData();
+                renderDeliveryOrders();
+            }
+        }
+
+        function updateAdminStats() {
+            document.getElementById('statTodayOrders').innerText = orders.length;
+            let totalSales = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+            document.getElementById('statTotalSales').innerText = totalSales + " ج.م";
+        }
+
+        function renderAdminDetails() {
+            const container = document.getElementById('adminDetailsContainer');
+            if (orders.length === 0) return container.innerHTML = `<div class="empty-state"><p>لا توجد أوردرات</p></div>`;
+
+            container.innerHTML = orders.map(o => `
+                <div class="order-card ${o.status === 'delivered' ? 'accepted' : ''}">
+                    <h4>الطلبات: ${o.productName}</h4>
+                    <p><strong>الإجمالي:</strong> ${o.totalPrice} ج.م</p>
+                    <p><strong>العميل:</strong> ${o.client.name} - ${o.client.phone}</p>
+                    <p><strong>العنوان:</strong> ${o.client.address}</p>
+                    <p><strong>المندوب:</strong> <span style="color:#f1c40f;">${o.deliveryName}</span></p>
+                    <p><strong>الحالة:</strong> ${o.status === 'delivered' ? '✔️ تم التوصيل' : o.status === 'onway' ? '🚗 في السكة' : '⏳ قيد الانتظار'}</p>
+                </div>
+            `).join('');
+        }
+
+        // عرض قائمة طلبات انضمام المناديب الجدد للأدمن
+        function renderAdminPendingCouriers() {
+            const container = document.getElementById('adminPendingCouriersContainer');
+            const pending = deliveryCouriers.filter(c => c.approvalStatus === 'pending');
+            if (pending.length === 0) return container.innerHTML = `<div class="empty-state"><p>لا توجد طلبات انضمام معلقة حالياً</p></div>`;
+
+            container.innerHTML = pending.map(c => `
+                <div class="order-card">
+                    <h4>👤 اسم المندوب: ${c.name}</h4>
+                    <p><strong>الهاتف:</strong> ${c.phone}</p>
+                    <p><strong>خبرة سابقة:</strong> ${c.experience}</p>
+                    <div style="display:flex; gap:10px; margin: 8px 0;">
+                        <div>
+                            <span style="font-size:11px; color:#aaa;">بطاقة (وش):</span><br>
+                            <img src="${c.idFront}" style="width:100px; height:60px; object-fit:contain; background:#000; border-radius:4px;">
+                        </div>
+                        <div>
+                            <span style="font-size:11px; color:#aaa;">بطاقة (ضهر):</span><br>
+                            <img src="${c.idBack}" style="width:100px; height:60px; object-fit:contain; background:#000; border-radius:4px;">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:10px;">
+                        <button type="button" class="btn-delivered" onclick="adminApproveCourier('${c.name}', 'accepted')">✔ قبول الطلب</button>
+                        <button type="button" class="admin-fire-btn" onclick="adminApproveCourier('${c.name}', 'rejected')" style="flex:1;">❌ رفض الطلب</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function adminApproveCourier(name, status) {
+            let courier = deliveryCouriers.find(c => c.name === name);
+            if(courier) {
+                courier.approvalStatus = status;
+                saveData();
+                renderAdminPendingCouriers();
+                alert(status === 'accepted' ? "تم قبول المندوب بنجاح!" : "تم رفض المندوب.");
+            }
+        }
+
+        function renderAdminDeliveryList() {
+            const container = document.getElementById('adminDeliveryListContainer');
+            const activeCouriers = deliveryCouriers.filter(c => c.status === 'active' && c.approvalStatus === 'accepted');
+            if (activeCouriers.length === 0) return container.innerHTML = `<div class="empty-state"><p>لا يوجد مناديب نشطين</p></div>`;
+
+            container.innerHTML = activeCouriers.map((c, i) => `
+                <div class="order-card" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4>🛵 مندوب (${i + 1}): ${c.name}</h4>
+                        <p><strong>الهاتف:</strong> ${c.phone}</p>
+                    </div>
+                    <button type="button" class="admin-fire-btn" onclick="adminFireCourier('${c.name}')">🚨 رفد</button>
+                </div>
+            `).join('');
+        }
+
+        function adminFireCourier(name) {
+            appConfirm(`تأكيد إقالة ${name}؟`, () => {
+                let courierObj = deliveryCouriers.find(c => c.name === name);
+                if(courierObj) {
+                    courierObj.status = 'resigned';
+                    courierObj.approvalStatus = 'rejected';
+                }
+                saveData();
+                renderAdminDeliveryList();
+            });
+        }
+
+        function renderAdminResignedList() {
+            const container = document.getElementById('adminResignedListContainer');
+            const resigned = deliveryCouriers.filter(c => c.status === 'resigned' || c.approvalStatus === 'rejected');
+            if (resigned.length === 0) return container.innerHTML = `<div class="empty-state"><p>لا يوجد مناديب موقوفين أو مرفوضين</p></div>`;
+
+            container.innerHTML = resigned.map(c => `
+                <div class="order-card">
+                    <h4>🛑 مندوب (${c.status === 'resigned' ? 'مستقيل' : 'مرفوض'}): ${c.name}</h4>
+                    <p><strong>الهاتف:</strong> ${c.phone}</p>
+                    <button type="button" class="btn-primary" style="background:var(--success-green); margin-top:8px;" onclick="reactivateCourier('${c.name}')">قبول وتفعيل مرة أخرى</button>
+                </div>
+            `).join('');
+        }
+
+        function reactivateCourier(name) {
+            let courierObj = deliveryCouriers.find(c => c.name === name);
+            if(courierObj) { 
+                courierObj.status = 'active'; 
+                courierObj.approvalStatus = 'accepted'; 
+                saveData(); 
+                renderAdminResignedList(); 
+                alert("تم إعادة تفعيل المندوب بنجاح!");
+            }
+        }
+    </script>
+    <script>
+        if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+        }
+    </script>
+</body>
+</html>
